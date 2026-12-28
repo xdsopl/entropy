@@ -1,6 +1,6 @@
 CFLAGS = -std=c99 -W -Wall -O3 -ffast-math
 # CFLAGS += -g -fsanitize=address
-LDFLAGS = -lm
+LDLIBS = -lm
 STREAMS = fixed sine bit_plane fax_machine
 TRANSFORMS = copy xor bwt
 CODERS = copy rle_byte rle_zeros rle_switch freq_varint arithmetic
