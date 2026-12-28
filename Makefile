@@ -5,6 +5,8 @@ STREAMS = fixed sine bit_plane fax_machine
 TRANSFORMS = copy xor bwt
 CODERS = copy rle_byte rle_zeros rle_switch freq_varint arithmetic
 
+.PHONY: test info clean
+
 test: $(STREAMS) $(TRANSFORMS) $(CODERS)
 	@$(foreach transform,$(TRANSFORMS),\
 		echo "==================== Transform: $(transform) ===================="; \
@@ -144,6 +146,9 @@ info: $(STREAMS) $(TRANSFORMS) $(CODERS)
 			./fax_machine g paper.pbm 2> /dev/null | ./$(transform) f 2> /dev/null | ./$(coder) e > /dev/null; \
 		) \
 	)
+
+$(sort sma $(STREAMS) $(TRANSFORMS) $(CODERS)): %: %.c common.h
+	$(CC) $(CFLAGS) $< $(LDLIBS) -o $@
 
 clean:
 	rm -f sma $(STREAMS) $(TRANSFORMS) $(CODERS)
