@@ -78,17 +78,26 @@ int main(int argc, char **argv) {
 		return 1;
 	int pixels = width * height;
 	unsigned char *buf = calloc(pixels, 1);
-	for (unsigned char *p = buf; p < buf + pixels; ++p)
-		*p = fgetc(pgm);
-	int signs = pixels / 8;
+	if (!buf)
+		return 1;
+	if (fread(buf, 1, pixels, pgm) != (size_t)pixels)
+		goto eof;
+	int signs = 0, next = fgetc(pgm);
+	if (next != EOF) {
+		ungetc(next, pgm);
+		signs = pixels / 8;
+	}
 	int bytes = pixels + signs;
 	if (gen) {
 		putleb128(bytes);
 		for (int plane = 7; plane >= 0; --plane)
 			for (unsigned char *p = buf; p < buf + pixels; ++p)
 				putbit((*p >> plane) & 1);
-		while (signs--)
-			putbyte(fgetc(pgm));
+		while (signs--) {
+			if ((next = fgetc(pgm)) == EOF)
+				goto eof;
+			putbyte(next);
+		}
 	} else {
 		if (getleb128() != bytes)
 			return 1;
@@ -106,5 +115,10 @@ int main(int argc, char **argv) {
 		return 1;
 	fprintf(stderr, "%s: %s %d bytes\n", argv[0], gen ? "generated" : "verified", gen ? bytes_written : bytes_read);
 	return 0;
+eof:
+	fclose(pgm);
+	free(buf);
+	fprintf(stderr, "EOF while reading from \"%s\"\n", argv[2]);
+	return 1;
 }
 
