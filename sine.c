@@ -47,6 +47,8 @@ int main(int argc, char **argv) {
 				return 1;
 		}
 	}
+	if (flush_bytes())
+		return 1;
 	fprintf(stderr, "%s: %s %d bytes with %d periods\n", argv[0], gen ? "generated" : "verified", gen ? bytes_written : bytes_read, periods);
 	return 0;
 }

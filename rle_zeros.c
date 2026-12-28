@@ -89,6 +89,8 @@ int main(int argc, char **argv) {
 		for (int bits = 8 * bytes; bits; --bits)
 			putbit(getrle());
 	}
+	if (flush_bytes())
+		return 1;
 	double change = 100.0 * (bytes_written - bytes_read) / bytes_read;
 	fprintf(stderr, "%s: %s %d to %d bytes %+.2f%%\n", argv[0], enc ? "encoded" : "decoded", bytes_read, bytes_written, change);
 	return 0;

@@ -26,12 +26,15 @@ int sma(int val, int len) {
 
 static int bytes_read;
 static int bytes_written;
+static int allow_eof;
 
 int getbyte() {
 	int byte = getchar();
 	if (byte == EOF) {
+		if (allow_eof)
+			return -1;
 		fprintf(stderr, "reached end of stream\n");
-		return -1;
+		exit(1);
 	}
 	++bytes_read;
 	return byte;
@@ -40,9 +43,17 @@ int getbyte() {
 int putbyte(int byte) {
 	if (EOF == putchar(byte & 255)) {
 		fprintf(stderr, "could not write to stream\n");
-		return -1;
+		exit(1);
 	}
 	++bytes_written;
+	return 0;
+}
+
+int flush_bytes() {
+	if (fflush(stdout) || ferror(stdout)) {
+		fprintf(stderr, "could not write to stream\n");
+		return 1;
+	}
 	return 0;
 }
 

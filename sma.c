@@ -25,8 +25,13 @@ int main(int argc, char **argv) {
 	if (len <= 0 || len >= 1024)
 		return 1;
 	double factor = 1.0 / (8 * len);
-	for (int bytes = getleb128(); bytes; --bytes)
+	int bytes = getleb128();
+	if (bytes <= 0)
+		return 1;
+	while (bytes--)
 		printf("%f\n", factor * sma(popcnt(getbyte()), len));
+	if (flush_bytes())
+		return 1;
 	fprintf(stderr, "%s: read %d bytes\n", argv[0], bytes_read);
 	return 0;
 }

@@ -87,6 +87,8 @@ int main(int argc, char **argv) {
 					return 1;
 	}
 	fclose(pbm);
+	if (flush_bytes())
+		return 1;
 	fprintf(stderr, "%s: %s %d bytes\n", argv[0], gen ? "generated" : "verified", gen ? bytes_written : bytes_read);
 	return 0;
 }

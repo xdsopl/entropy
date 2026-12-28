@@ -20,6 +20,8 @@ int main(int argc, char **argv) {
 	putleb128(bytes);
 	while (bytes--)
 		putbyte(getbyte());
+	if (flush_bytes())
+		return 1;
 	fprintf(stderr, "%s: read %d and wrote %d bytes\n", argv[0], bytes_read, bytes_written);
 	return 0;
 }
