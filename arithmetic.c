@@ -9,7 +9,7 @@ Copyright 2025 Ahmet Inan <xdsopl@gmail.com>
 #include <stdint.h>
 #include "common.h"
 
-const int factor = 32; // 2 .. 32, see update_freq()
+const int factor = 1024;
 const int code_bits = 16;
 const int max_value = (1 << code_bits) - 1;
 const int first_half = 1 << (code_bits - 1);
@@ -120,32 +120,41 @@ int decode(int freq) {
 	return bit;
 }
 
-int update_freq(int bit) {
-	static unsigned past = 0x55555555;
-	static int freq = factor / 2;
-	if (!bit)
-		++freq;
-	if (past & (1u << (factor - 1)))
-		--freq;
-	past <<= 1;
-	past |= !bit;
+// probability of a zero after having seen the last bits
+#define CONTEXT_BITS 6
+#define MAX_COUNT 64
+static int prob[1 << CONTEXT_BITS], count[1 << CONTEXT_BITS], ctx;
+
+int get_freq() {
+	if (!count[ctx])
+		return factor / 2;
+	int freq = prob[ctx] / (65536 / factor);
 	return freq < 1 ? 1 : freq > factor - 1 ? factor - 1 : freq;
 }
 
+void update_freq(int bit) {
+	if (!count[ctx])
+		prob[ctx] = 32768;
+	if (count[ctx] < MAX_COUNT)
+		++count[ctx];
+	// learn fast in the beginning, then slowly forget the past
+	prob[ctx] += ((bit ? 0 : 65536) - prob[ctx]) * 2 / (2 * count[ctx] + 1);
+	ctx = ((ctx << 1) | bit) & ((1 << CONTEXT_BITS) - 1);
+}
+
 int putac(int bit) {
-	static int freq = factor / 2;
-	if (encode(bit, freq))
+	if (encode(bit, get_freq()))
 		return -1;
-	freq = update_freq(bit);
+	if (bit >= 0)
+		update_freq(bit);
 	return 0;
 }
 
 int getac() {
-	static int freq = factor / 2;
-	int bit = decode(freq);
+	int bit = decode(get_freq());
 	if (bit < 0)
 		return -1;
-	freq = update_freq(bit);
+	update_freq(bit);
 	return bit;
 }
 
