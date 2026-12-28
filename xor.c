@@ -15,7 +15,7 @@ int main(int argc, char **argv) {
 	if (*argv[1] != 'f' && *argv[1] != 'b')
 		return 1;
 	int fwd = *argv[1] == 'f';
-	int bytes = getleb128();
+	int bytes = getlength();
 	if (bytes <= 0)
 		return 1;
 	putleb128(bytes);

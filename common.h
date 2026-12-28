@@ -70,6 +70,16 @@ int getleb128() {
 	return value | (byte << shift);
 }
 
+// for coders and transforms counting bits
+int getlength() {
+	int bytes = getleb128();
+	if (bytes > 2147483647 / 8) {
+		fprintf(stderr, "stream too long\n");
+		return -1;
+	}
+	return bytes;
+}
+
 int putleb128(int value) {
 	while (value >= 128) {
 		if (putbyte((value & 127) | 128))

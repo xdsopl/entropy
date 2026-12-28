@@ -102,7 +102,7 @@ int main(int argc, char **argv) {
 	int fwd = *argv[1] == 'f';
 	static unsigned char input[BLOCK_SIZE/8], output[BLOCK_SIZE/8];
 	if (fwd) {
-		int bytes = getleb128();
+		int bytes = getlength();
 		if (bytes <= 0)
 			return 1;
 		int blocks = (8 * bytes + BLOCK_SIZE - 1) / BLOCK_SIZE;

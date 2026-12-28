@@ -154,7 +154,7 @@ int main(int argc, char **argv) {
 	if (*argv[1] != 'e' && *argv[1] != 'd')
 		return 1;
 	int enc = *argv[1] == 'e';
-	int bytes = getleb128();
+	int bytes = getlength();
 	if (bytes <= 0)
 		return 1;
 	putleb128(bytes);
