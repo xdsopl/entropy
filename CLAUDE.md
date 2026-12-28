@@ -1,3 +1,7 @@
+# Purpose
+
+Academic comparison of compression algorithms, keep it simple.
+
 # Commits
 
 - No `Co-Authored-By` lines.
