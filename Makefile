@@ -11,67 +11,67 @@ test: $(STREAMS) $(TRANSFORMS) $(CODERS)
 		echo "--- Testing FIXED stream of 100% ones ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./fixed g 1234 1 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 1; \
+			./fixed g 1234 1 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 1 || exit 1; \
 		) \
 		echo "--- Testing FIXED stream of 99% ones ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./fixed g 1234 0.99| ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.99; \
+			./fixed g 1234 0.99| ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.99 || exit 1; \
 		) \
 		echo "--- Testing FIXED stream of 90% ones ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./fixed g 1234 0.9 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.9; \
+			./fixed g 1234 0.9 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.9 || exit 1; \
 		) \
 		echo "--- Testing FIXED stream of 75% ones ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./fixed g 1234 0.75 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.75; \
+			./fixed g 1234 0.75 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.75 || exit 1; \
 		) \
 		echo "--- Testing FIXED stream of 50% ones ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./fixed g 1234 0.5 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.5; \
+			./fixed g 1234 0.5 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.5 || exit 1; \
 		) \
 		echo "--- Testing FIXED stream of 25% ones ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./fixed g 1234 0.25 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.25; \
+			./fixed g 1234 0.25 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.25 || exit 1; \
 		) \
 		echo "--- Testing FIXED stream of 10% ones ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./fixed g 1234 0.1 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.1; \
+			./fixed g 1234 0.1 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.1 || exit 1; \
 		) \
 		echo "--- Testing FIXED stream of 1% ones ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./fixed g 1234 0.01| ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.01; \
+			./fixed g 1234 0.01| ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0.01 || exit 1; \
 		) \
 		echo "--- Testing FIXED stream of 0% ones ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./fixed g 1234 0 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0; \
+			./fixed g 1234 0 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fixed v 1234 0 || exit 1; \
 		) \
 		echo "--- Testing SINE stream with 10 periods ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./sine g 1234 10 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./sine v 1234 10; \
+			./sine g 1234 10 | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./sine v 1234 10 || exit 1; \
 		) \
 		echo "--- Testing BIT_PLANE lena_cdf53.pgm stream ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./bit_plane g lena_cdf53.pgm | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./bit_plane v lena_cdf53.pgm; \
+			./bit_plane g lena_cdf53.pgm | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./bit_plane v lena_cdf53.pgm || exit 1; \
 		) \
 		echo "--- Testing FAX_MACHINE lena_fax.pbm stream ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./fax_machine g lena_fax.pbm | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fax_machine v lena_fax.pbm; \
+			./fax_machine g lena_fax.pbm | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fax_machine v lena_fax.pbm || exit 1; \
 		) \
 		echo "--- Testing FAX_MACHINE paper.pbm stream ---"; \
 		$(foreach coder,$(CODERS),\
 			echo "-------- Coder: $(coder) --------"; \
-			./fax_machine g paper.pbm | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fax_machine v paper.pbm; \
+			./fax_machine g paper.pbm | ./$(transform) f | ./$(coder) e | ./$(coder) d | ./$(transform) b | ./fax_machine v paper.pbm || exit 1; \
 		) \
 	)
 
