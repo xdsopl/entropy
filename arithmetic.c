@@ -121,10 +121,11 @@ int decode(int freq) {
 }
 
 int update_freq(int bit) {
-	static int past = 0x55555555, freq = factor / 2;
+	static unsigned past = 0x55555555;
+	static int freq = factor / 2;
 	if (!bit)
 		++freq;
-	if (past & (1 << (factor - 1)))
+	if (past & (1u << (factor - 1)))
 		--freq;
 	past <<= 1;
 	past |= !bit;
