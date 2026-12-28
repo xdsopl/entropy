@@ -16,7 +16,7 @@ The transforms here help the coders to perform better by [preconditioning](https
 * bwt: The [Burrows–Wheeler transform](https://en.wikipedia.org/wiki/Burrows%E2%80%93Wheeler_transform) rearranges the input in a way that creates longer runs. We use a block size of 1024 bits here.
 
 ## Conclusion
-`rle_switch` is a robust choice when the distribution of zeros and ones can change between extremes but is beaten by `rle_zeros` the moment we have more zeros than ones.
+`rle_switch` is a robust choice when the distribution of zeros and ones can change between extremes but is beaten by `rle_zeros` when zeros dominate and the ones are scattered instead of clustered.
 `rle_byte` is a solid choice if we need a simple byte based encoding, as it adapts to the runs in the data and barely inflates when there are none.
 Last but not least, arithmetic coding excels at tackling hard cases and pairs well with the BWT transform when ample CPU time is available.
 
@@ -77,7 +77,7 @@ The last 1/8 of the plot shows the appended sign bits.
 | freq_varint   | -37.92%   | -32.35%   | -36.29%   |
 | arithmetic    | -57.03%   | -51.96%   | -56.72%   |
 
-For bit planes, none of the transformations `copy`, `xor`, or `bwt` improve performance; all incur significant penalties.
+For bit planes, neither `xor` nor `bwt` improve performance over a plain `copy`, but `bwt` comes close when paired with `arithmetic`.
 
 ## Testing a fixed probability of 100% ones (0% zeros):
 | Coder \ Trans | copy      | xor       | bwt       |
@@ -87,7 +87,7 @@ For bit planes, none of the transformations `copy`, `xor`, or `bwt` improve perf
 | rle_zeros     | +0.08%    | -99.51%   | -0.40%    |
 | rle_switch    | -99.51%   | -99.51%   | -97.60%   |
 | freq_varint   | -87.14%   | -87.06%   | -85.78%   |
-| arithmetic    | -95.06%   | -95.06%   | -90.34    |
+| arithmetic    | -95.06%   | -95.06%   | -90.34%   |
 
 This is an example where `xor` helps `rle_zeros` to perform better, while hurting the performance of the other coders.
 
