@@ -71,25 +71,36 @@ int main(int argc, char **argv) {
 	FILE *pbm = open_pbm(argv[2], &width, &height);
 	if (!pbm)
 		return 1;
-	int pixels = width * height;
-	int bytes = pixels / 8;
+	int bytes = (width + 7) / 8 * height; // rows are padded
 	if (gen) {
 		putleb128(bytes);
-		while (bytes--)
-			for (int i = 7, b = fgetc(pbm); i >= 0; --i)
+		while (bytes--) {
+			int b = fgetc(pbm);
+			if (b < 0)
+				goto eof;
+			for (int i = 7; i >= 0; --i)
 				putbit((b >> i) & 1);
+		}
 	} else {
 		if (getleb128() != bytes)
 			return 1;
-		while (bytes--)
-			for (int i = 7, b = fgetc(pbm); i >= 0; --i)
+		while (bytes--) {
+			int b = fgetc(pbm);
+			if (b < 0)
+				goto eof;
+			for (int i = 7; i >= 0; --i)
 				if (getbit() != ((b >> i) & 1))
 					return 1;
+		}
 	}
 	fclose(pbm);
 	if (flush_bytes())
 		return 1;
 	fprintf(stderr, "%s: %s %d bytes\n", argv[0], gen ? "generated" : "verified", gen ? bytes_written : bytes_read);
 	return 0;
+eof:
+	fclose(pbm);
+	fprintf(stderr, "EOF while reading from \"%s\"\n", argv[2]);
+	return 1;
 }
 
