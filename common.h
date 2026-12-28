@@ -60,10 +60,12 @@ int flush_bytes() {
 int getleb128() {
 	int byte, shift = 0, value = 0;
 	while ((byte = getbyte()) >= 128) {
+		if (shift >= 28)
+			return -1;
 		value |= (byte & 127) << shift;
 		shift += 7;
 	}
-	if (byte < 0)
+	if (byte < 0 || (shift >= 28 && byte > 7))
 		return -1;
 	return value | (byte << shift);
 }

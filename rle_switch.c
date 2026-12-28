@@ -12,7 +12,7 @@ Copyright 2025 Ahmet Inan <xdsopl@gmail.com>
 int putval(int val, int ctx) {
 	static int order[2];
 	int cnt = order[ctx];
-	while (val >= 1 << cnt) {
+	while (cnt < 31 && val >= 1 << cnt) {
 		if (putbit(0))
 			return -1;
 		val -= 1 << cnt;
@@ -33,12 +33,16 @@ int getval(int ctx) {
 	static int order[2];
 	int cnt = order[ctx], sum = 0, ret, val;
 	while ((ret = getbit()) == 0) {
+		if (cnt > 30)
+			return -1;
 		sum += 1 << cnt;
 		cnt += 1;
 	}
 	if (ret < 0)
 		return -1;
 	if (read_bits(&val, cnt))
+		return -1;
+	if (val > 2147483647 - sum)
 		return -1;
 	cnt -= 1;
 	if (cnt < 0)
@@ -101,8 +105,12 @@ int main(int argc, char **argv) {
 		putrle(-1); // flush
 		flush_bits();
 	} else {
-		for (int bits = 8 * bytes; bits; --bits)
-			putbit(getrle());
+		for (int bits = 8 * bytes; bits; --bits) {
+			int bit = getrle();
+			if (bit < 0)
+				return 1;
+			putbit(bit);
+		}
 	}
 	if (flush_bytes())
 		return 1;

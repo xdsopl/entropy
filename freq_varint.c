@@ -31,6 +31,8 @@ int putval(int val) {
 int getval() {
 	int val = 0, cnt = 0, top = 1, ret;
 	while ((ret = getbit()) == 1) {
+		if (cnt >= 8)
+			return -1;
 		cnt += 1;
 		top = 1 << cnt;
 	}
@@ -65,6 +67,8 @@ int main(int argc, char **argv) {
 	if (enc) {
 		hist = calloc(256, sizeof(int));
 		int *input = calloc(bytes, sizeof(int));
+		if (!input)
+			return 1;
 		for (int *p = input; p < input + bytes; ++p)
 			++hist[*p = getbyte()];
 		int *perm = calloc(256, sizeof(int));
@@ -92,8 +96,12 @@ int main(int argc, char **argv) {
 		int *perm = calloc(count, sizeof(int));
 		for (int i = 0; i < count; ++i)
 			perm[i] = getbyte();
-		while (bytes--)
-			putbyte(perm[getval()]);
+		while (bytes--) {
+			int val = getval();
+			if (val < 0 || val >= count)
+				return 1;
+			putbyte(perm[val]);
+		}
 		free(perm);
 	}
 	if (flush_bytes())

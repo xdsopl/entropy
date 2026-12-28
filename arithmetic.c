@@ -165,8 +165,12 @@ int main(int argc, char **argv) {
 		flush_bits();
 	} else {
 		allow_eof = 1; // see getabit()
-		for (int bits = 8 * bytes; bits; --bits)
-			putbit(getac());
+		for (int bits = 8 * bytes; bits; --bits) {
+			int bit = getac();
+			if (bit < 0)
+				return 1;
+			putbit(bit);
+		}
 	}
 	if (flush_bytes())
 		return 1;

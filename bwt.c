@@ -128,6 +128,8 @@ int main(int argc, char **argv) {
 		if (read_bits(&extra, 24))
 			return 1;
 		bytes -= extra;
+		if (bytes <= 0)
+			return 1;
 		putleb128(bytes);
 		for (int length = 0; bytes; --bytes) {
 			int byte;
@@ -136,7 +138,7 @@ int main(int argc, char **argv) {
 			input[length++] = byte;
 			if (length >= BLOCK_SIZE/8 || bytes == 1) {
 				int row;
-				if (read_bits(&row, BLOCK_POWER))
+				if (read_bits(&row, BLOCK_POWER) || row >= length*8)
 					return 1;
 				ibwt(output, input, length*8, row);
 				for (int i = 0; i < length; ++i)
