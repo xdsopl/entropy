@@ -3,7 +3,7 @@
 ## Coders
 The coders here are meant to be useful with binary streams, like those coming from [fax machines](https://en.wikipedia.org/wiki/Fax) or [bit planes](https://en.wikipedia.org/wiki/Bit_plane).
 * copy: This is the `do nothing` coder
-* rle_byte: Byte values between 1 and 254 are simply copied, while either 0 or 255 values are [run length encoded](https://en.wikipedia.org/wiki/Run-length_encoding) up to a run length of 256 bytes
+* rle_byte: Adaptive byte based [run length encoding](https://en.wikipedia.org/wiki/Run-length_encoding). Every byte value learns if a count should follow after one, two or three repetitions and if its runs usually continue after being interrupted by a single other byte. Same algorithm as in [orleis](https://github.com/xdsopl/orleis)
 * rle_zeros: We only encode the run length of bits with value zero using adaptive [Rice coding](https://en.wikipedia.org/wiki/Golomb_coding). This means that every bit with the value one gets encoded by a run length of zero zeros.
 * rle_switch: We alternate back and forth [run length encoding](https://en.wikipedia.org/wiki/Run-length_encoding) sequences of zeros and ones. This way we only need to encode the run length. We use adaptive [Rice coding](https://en.wikipedia.org/wiki/Golomb_coding) for the lengths while alternating between two contexts.
 * freq_varint: Currently the only non-streaming coder. We create a [histogram](https://en.wikipedia.org/wiki/Histogram) of byte values and use that to create a [permutation](https://en.wikipedia.org/wiki/Permutation) that maps frequent values to smaller values and encode those using a [variable length integer code](https://en.wikipedia.org/wiki/Universal_code_(data_compression)).
@@ -17,7 +17,7 @@ The transforms here help the coders to perform better by [preconditioning](https
 
 ## Conclusion
 `rle_switch` is a robust choice when the distribution of zeros and ones can change between extremes but is beaten by `rle_zeros` the moment we have more zeros than ones.
-`rle_byte` is a solid choice if we need a simple byte based encoding and mostly deal with either lots of zeros or ones.
+`rle_byte` is a solid choice if we need a simple byte based encoding, as it adapts to the runs in the data and barely inflates when there are none.
 Last but not least, arithmetic coding excels at tackling hard cases and pairs well with the BWT transform when ample CPU time is available.
 
 ## Testing binary image of dithered lena image:
@@ -32,7 +32,7 @@ Dithering makes it possible to bring grayscale pictures to paper using various p
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | +0.06%    | +2.63%    | -7.61%    |
+| rle_byte      | -0.16%    | -0.47%    | -7.97%    |
 | rle_zeros     | +24.26%   | -3.75%    | +4.12%    |
 | rle_switch    | -5.77%    | -10.63%   | -24.07%   |
 | freq_varint   | -0.20%    | +2.65%    | +4.17%    |
@@ -51,7 +51,7 @@ Binary images of text on the other hand are easier to compress:
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | -87.30%   | -87.28%   | -87.36%   |
+| rle_byte      | -88.00%   | -87.81%   | -88.16%   |
 | rle_zeros     | -91.27%   | -91.66%   | -91.61%   |
 | rle_switch    | -92.27%   | -90.85%   | -92.08%   |
 | freq_varint   | -81.23%   | -80.93%   | -80.42%   |
@@ -71,7 +71,7 @@ The last 1/8 of the plot shows the appended sign bits.
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | -48.36%   | -48.41%   | -45.95%   |
+| rle_byte      | -50.40%   | -49.94%   | -48.33%   |
 | rle_zeros     | -56.74%   | -53.30%   | -55.51%   |
 | rle_switch    | -54.87%   | -52.03%   | -53.13%   |
 | freq_varint   | -37.92%   | -32.35%   | -36.29%   |
@@ -83,7 +83,7 @@ For bit planes, none of the transformations `copy`, `xor`, or `bwt` improve perf
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | -99.03%   | -98.95%   | -95.93%   |
+| rle_byte      | -99.51%   | -99.43%   | -96.09%   |
 | rle_zeros     | +0.08%    | -99.51%   | -0.40%    |
 | rle_switch    | -99.51%   | -99.51%   | -97.60%   |
 | freq_varint   | -87.14%   | -87.06%   | -85.78%   |
@@ -95,7 +95,7 @@ This is an example where `xor` helps `rle_zeros` to perform better, while hurtin
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | -78.07%   | -77.27%   | -78.27%   |
+| rle_byte      | -83.90%   | -81.15%   | -82.11%   |
 | rle_zeros     | +0.97%    | -86.00%   | +0.88%    |
 | rle_switch    | -90.37%   | -88.51%   | -88.26%   |
 | freq_varint   | -82.61%   | -81.72%   | -79.63%   |
@@ -107,7 +107,7 @@ Same here, `xor` helps `rle_zeros` but hurts others.
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | +7.77%    | +7.04%    | +6.31%    |
+| rle_byte      | +3.64%    | +2.99%    | +3.04%    |
 | rle_zeros     | +8.17%    | -33.25%   | +7.99%    |
 | rle_switch    | -40.78%   | -28.96%   | -40.81%   |
 | freq_varint   | -38.92%   | -28.56%   | -36.58%   |
@@ -117,7 +117,7 @@ Same here, `xor` helps `rle_zeros` but hurts others.
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | +6.96%    | +5.50%    | +9.03%    |
+| rle_byte      | +0.65%    | +0.49%    | +0.72%    |
 | rle_zeros     | +14.81%   | -0.65%    | +14.94%   |
 | rle_switch    | -2.43%    | +6.39%    | -3.51%    |
 | freq_varint   | +24.03%   | +43.53%   | +25.64%   |
@@ -127,7 +127,7 @@ Same here, `xor` helps `rle_zeros` but hurts others.
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | +0.65%    | +0.49%    | +0.56%    |
+| rle_byte      | +0.40%    | +0.16%    | +0.56%    |
 | rle_zeros     | +13.35%   | +13.59%   | +13.42%   |
 | rle_switch    | +13.59%   | +13.67%   | +13.50%   |
 | freq_varint   | +82.69%   | +83.09%   | +81.31%   |
@@ -139,7 +139,7 @@ Simply copying the data, also known as `do nothing` works best if we are dealing
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | +7.12%    | +5.66%    | +7.27%    |
+| rle_byte      | +1.05%    | +0.73%    | +0.80%    |
 | rle_zeros     | -9.79%    | -0.65%    | -10.14%   |
 | rle_switch    | -2.51%    | +5.99%    | -3.75%    |
 | freq_varint   | +24.68%   | +43.28%   | +25.32%   |
@@ -150,7 +150,7 @@ Simply copying the data, also known as `do nothing` works best if we are dealing
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | +10.36%   | +9.39%    | +6.71%    |
+| rle_byte      | +2.18%    | +2.10%    | +2.32%    |
 | rle_zeros     | -44.17%   | -30.42%   | -44.01%   |
 | rle_switch    | -38.35%   | -25.81%   | -38.10%   |
 | freq_varint   | -37.06%   | -27.27%   | -35.62%   |
@@ -160,7 +160,7 @@ Simply copying the data, also known as `do nothing` works best if we are dealing
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | -74.43%   | -73.79%   | -73.72%   |
+| rle_byte      | -81.23%   | -79.29%   | -78.12%   |
 | rle_zeros     | -89.89%   | -83.82%   | -87.62%   |
 | rle_switch    | -88.83%   | -86.57%   | -86.90%   |
 | freq_varint   | -82.04%   | -81.31%   | -79.95%   |
@@ -170,7 +170,7 @@ Simply copying the data, also known as `do nothing` works best if we are dealing
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | -99.03%   | -99.03%   | -98.96%   |
+| rle_byte      | -99.51%   | -99.51%   | -99.44%   |
 | rle_zeros     | -99.51%   | -99.51%   | -99.52%   |
 | rle_switch    | -99.51%   | -99.51%   | -99.44%   |
 | freq_varint   | -87.14%   | -87.14%   | -87.06%   |
@@ -181,7 +181,7 @@ Simply copying the data, also known as `do nothing` works best if we are dealing
 | Coder \ Trans | copy      | xor       | bwt       |
 | ------------- | --------- | --------- | --------- |
 | copy          | 0%        | 0%        | 0%        |
-| rle_byte      | -15.78%   | -16.18%   | -7.59%    |
+| rle_byte      | -14.97%   | -14.48%   | -8.23%    |
 | rle_zeros     | -13.43%   | -29.61%   | -9.03%    |
 | rle_switch    | -33.98%   | -26.46%   | -24.36%   |
 | freq_varint   | +7.93%    | +1.78%    | +20.29%   |
